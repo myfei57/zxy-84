@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CrushPlant 总览</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;background:#f4f6f8;color:#222}
+h1{font-size:1.3rem}
+table{border-collapse:collapse;background:#fff;width:100%}
+th,td{border:1px solid #ddd;padding:.45rem .6rem;text-align:left;font-size:.9rem}
+th{background:#e9edf2}
+.badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75rem}
+.on{background:#d9f6dd;color:#0a7a2f}
+.off{background:#fde2e2;color:#b00020}
+.mid{background:#e8ecf1;color:#555}
+nav a{margin-right:.8rem}
+</style>
+</head>
+<body>
+<nav><a href="/web/index.html">总览</a><a href="/web/operations.html">操作</a><a href="/web/audit.html">审计</a></nav>
+<h1>破碎筛分产线总览</h1>
+<div id="app">加载中…</div>
+<script>
+async function getJSON(url){const r=await fetch(url);return r.json()}
+function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function badge(on){return '<span class="badge '+(on?'on':'off')+'">'+(on?'运行':'停止')+'</span>'}
+async function refresh(){
+  const s=await getJSON('/api/state');
+  const rows=[
+    ['给料机',badge(s.line.feeder.running),s.line.feeder.offset.toFixed(1)],
+    ['颚破',esc(s.line.jaw.state),badge(s.line.jaw.state==='running')],
+    ['皮带',badge(s.line.belt.running),s.line.belt.length.toFixed(1)+'m'],
+    ['除铁器',badge(s.line.magnet.ready),s.line.magnet.latched?'告警':'-'],
+    ['振动筛',badge(s.line.screen.running),'-'],
+    ['溜槽',s.line.chute.alarmed?'告警':'-',s.line.chute.level.toFixed(1)],
+    ['圆锥破',s.line.cone.current.toFixed(1)+'A',s.line.cone.gain.toFixed(2)],
+    ['料位',s.line.level.hopper.toFixed(1),s.line.level.offset.toFixed(1)]
+  ];
+  document.getElementById('app').innerHTML=
+    '<p>给料速度 '+s.feed_rate.toFixed(1)+' t/h，秤重段 '+esc(s.scale_label)+'，'+s.scale_tonnage.toFixed(1)+' t。</p>'+
+    '<table><tr><th>设备</th><th>状态</th><th>读数</th></tr>'+
+    rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+setInterval(refresh,2000);
+refresh();
+</script>
+</body>
+</html>
