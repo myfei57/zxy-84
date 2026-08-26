@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CrushPlant 操作</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;background:#f4f6f8;color:#222}
+h1{font-size:1.3rem}
+button{margin:.3rem .3rem .3rem 0;padding:.45rem .8rem;font-size:.9rem}
+input{margin:.3rem;padding:.35rem;width:10rem}
+nav a{margin-right:.8rem}
+#msg{margin-top:1rem;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.8rem}
+</style>
+</head>
+<body>
+<nav><a href="/web/index.html">总览</a><a href="/web/operations.html">操作</a><a href="/web/audit.html">审计</a></nav>
+<h1>产线操作</h1>
+<div>
+<button onclick="post('/api/feeder/start')">启动给料线</button>
+<button onclick="post('/api/belt/start')">启动皮带</button>
+<button onclick="post('/api/screen/start')">启动筛分</button>
+<button onclick="post('/api/jaw/start')">启动颚破</button>
+<button onclick="post('/api/line/stop')">正常停机</button>
+<button onclick="post('/api/line/emergency')">紧急停机</button>
+<button onclick="post('/api/line/restore')">恢复运行</button>
+<button onclick="post('/api/line/snapshot')">保存快照</button>
+<button onclick="post('/api/magnet/reset')">除铁器复位</button>
+<button onclick="post('/api/chute/reset')">溜槽复位</button>
+</div>
+<h2>标定与延长</h2>
+<div>
+<input id="offset" type="number" value="10" step="0.1"> 料位偏移
+<button onclick="post('/api/level/recalibrate?offset='+document.getElementById('offset').value)">重标定料位</button>
+</div>
+<div>
+<input id="base" type="number" value="100" step="0.1"> 基准电流
+<button onclick="post('/api/cone/recalibrate?base_current='+document.getElementById('base').value)">重标定电流</button>
+</div>
+<div>
+<input id="len" type="number" value="10" step="0.1"> 皮带延长
+<button onclick="post('/api/belt/extend?length='+document.getElementById('len').value)">延长皮带</button>
+</div>
+<div>
+<input id="cl" type="number" value="0" step="0.1"> 溜槽料位
+<button onclick="post('/api/chute/set?level='+document.getElementById('cl').value)">设置溜槽料位</button>
+</div>
+<div id="msg"></div>
+<script>
+async function post(url){
+  const out=document.getElementById('msg');
+  try{
+    const r=await fetch(url,{method:'POST'});
+    const j=await r.json();
+    out.textContent=JSON.stringify(j,null,2);
+  }catch(e){out.textContent=String(e)}
+}
+</script>
+</body>
+</html>
